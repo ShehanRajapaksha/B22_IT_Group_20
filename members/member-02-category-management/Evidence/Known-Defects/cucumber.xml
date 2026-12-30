@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="17.168" tests="4" skipped="0" failures="4" errors="0" timestamp="2026-12-29T17:22:24.547030300Z">
+<testcase classname="Reported Category Management defects" name="Invalid URL page size falls back to the default" time="9.709">
+<failure type="java.lang.AssertionError" message="Invalid address showed an error alert">
+<![CDATA[java.lang.AssertionError: Invalid address showed an error alert
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at lk.ac.mrt.itqa.categoryautomation.steps.CategoryUiSteps.invalidSize(CategoryUiSteps.java:260)
+	at ✽.an invalid category page size in the URL falls back to ten rows(file:///C:/Users/user/Desktop/ITQA_Category_Automation/src/test/resources/features/category-regressions.feature:6)
+]]>
+</failure>
+<system-out><![CDATA[
+Then an invalid category page size in the URL falls back to ten rows........failed
+]]></system-out>
+</testcase>
+<testcase classname="Reported Category Management defects" name="Browser Back restores the previous search state" time="3.482">
+<failure type="org.junit.ComparisonFailure" message="expected:&lt;/admin/[categori]es&gt; but was:&lt;/admin/[sal]es&gt;">
+<![CDATA[org.junit.ComparisonFailure: expected:</admin/[categori]es> but was:</admin/[sal]es>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at lk.ac.mrt.itqa.categoryautomation.steps.CategoryUiSteps.backRestoresSearch(CategoryUiSteps.java:274)
+	at ✽.browser Back restores the preceding category search(file:///C:/Users/user/Desktop/ITQA_Category_Automation/src/test/resources/features/category-regressions.feature:10)
+]]>
+</failure>
+<system-out><![CDATA[
+Then browser Back restores the preceding category search....................failed
+]]></system-out>
+</testcase>
+<testcase classname="Reported Category Management defects" name="Extremely large API page returns an empty result" time="0.21">
+<failure type="java.lang.AssertionError" message="1 expectation failed.
+Expected status code &lt;200&gt; but was &lt;500&gt;.
+">
+<![CDATA[java.lang.AssertionError: 1 expectation failed.
+Expected status code <200> but was <500>.
+
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+	at org.codehaus.groovy.reflection.CachedConstructor.invoke(CachedConstructor.java:73)
+	at org.codehaus.groovy.runtime.callsite.ConstructorSite$ConstructorSiteNoUnwrapNoCoerce.callConstructor(ConstructorSite.java:108)
+	at org.codehaus.groovy.runtime.callsite.CallSiteArray.defaultCallConstructor(CallSiteArray.java:57)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callConstructor(AbstractCallSite.java:263)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callConstructor(AbstractCallSite.java:277)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure.validate(ResponseSpecificationImpl.groovy:512)
+	at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure$validate$1.call(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.validateResponseIfRequired(ResponseSpecificationImpl.groovy:696)
+	at io.restassured.internal.ResponseSpecificationImpl.this$2$validateResponseIfRequired(ResponseSpecificationImpl.groovy)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.codehaus.groovy.runtime.callsite.PlainObjectMetaMethodSite.doInvoke(PlainObjectMetaMethodSite.java:43)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite$PogoCachedMethodSiteNoUnwrapNoCoerce.invoke(PogoMetaMethodSite.java:198)
+	at org.codehaus.groovy.runtime.callsite.PogoMetaMethodSite.callCurrent(PogoMetaMethodSite.java:62)
+	at org.codehaus.groovy.runtime.callsite.AbstractCallSite.callCurrent(AbstractCallSite.java:185)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:135)
+	at io.restassured.specification.ResponseSpecification$statusCode$0.callCurrent(Unknown Source)
+	at io.restassured.internal.ResponseSpecificationImpl.statusCode(ResponseSpecificationImpl.groovy:143)
+	at io.restassured.internal.ValidatableResponseOptionsImpl.statusCode(ValidatableResponseOptionsImpl.java:89)
+	at lk.ac.mrt.itqa.categoryautomation.steps.CategoryApiSteps.result(CategoryApiSteps.java:221)
+	at lk.ac.mrt.itqa.categoryautomation.steps.CategoryApiSteps.extremePage(CategoryApiSteps.java:184)
+	at ✽.an extreme category page returns an empty successful result(file:///C:/Users/user/Desktop/ITQA_Category_Automation/src/test/resources/features/category-regressions.feature:14)
+]]>
+</failure>
+<system-out><![CDATA[
+Then an extreme category page returns an empty successful result............failed
+]]></system-out>
+</testcase>
+<testcase classname="Reported Category Management defects" name="Reset clears the search text" time="3.283">
+<failure type="org.junit.ComparisonFailure" message="expected:&lt;[]&gt; but was:&lt;[Indoor]&gt;">
+<![CDATA[org.junit.ComparisonFailure: expected:<[]> but was:<[Indoor]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at lk.ac.mrt.itqa.categoryautomation.steps.CategoryUiSteps.resetClearsSearch(CategoryUiSteps.java:285)
+	at ✽.reset clears the category search field and removes the search filter(file:///C:/Users/user/Desktop/ITQA_Category_Automation/src/test/resources/features/category-regressions.feature:18)
+]]>
+</failure>
+<system-out><![CDATA[
+Then reset clears the category search field and removes the search filter...failed
+]]></system-out>
+</testcase>
+</testsuite>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="73.258" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:02:13.422545600Z">
+<testcase classname="Admin Category Management UI" name="Category list shows 10 rows per page and default ID ascending" time="10.12">
+<system-out><![CDATA[
+Then the first category page shows ten records and the second shows three in ID order.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Search categories using mixed-case partial name" time="3.711">
+<system-out><![CDATA[
+Then mixed-case partial search finds Indoor and excludes Outdoor............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Filter category list by selected parent" time="4.267">
+<system-out><![CDATA[
+Then selecting a parent shows only its children.............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Sorting by Parent changes placement in ascending versus descending order" time="9.444">
+<system-out><![CDATA[
+Then sorting by parent puts roots first ascending and last descending with ID tie breaks.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="No matching category shows exact empty-state text" time="3.911">
+<system-out><![CDATA[
+Then a search with no matching categories shows No category found...........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Trim surrounding spaces before creating a main category" time="4.86">
+<system-out><![CDATA[
+Then saving Greenhouse with surrounding spaces creates a trimmed main category.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Add a sub-category under an existing main category" time="4.767">
+<system-out><![CDATA[
+Then saving Shade under an existing main category displays its parent.......passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Empty Category Name displays required field error" time="3.036">
+<system-out><![CDATA[
+Then saving a blank category name shows the required field error without adding a row.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Reject category name exceeding 10 characters on Add page" time="4.128">
+<system-out><![CDATA[
+Then saving an eleven-character category name shows the length error without adding a row.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Duplicate name under same parent is rejected case-insensitively" time="3.114">
+<system-out><![CDATA[
+Then saving a lowercase duplicate under the same parent shows the duplicate error.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Parent dropdown contains only main categories and excludes edited category" time="3.443">
+<system-out><![CDATA[
+Then the edit parent dropdown lists main categories and excludes the edited category.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Edit existing category successfully" time="4.187">
+<system-out><![CDATA[
+Then editing an unused main category saves the new name on the same record..passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Prevent changing a plant-containing sub-category into a main category" time="3.254">
+<system-out><![CDATA[
+Then clearing the parent of a category containing a plant shows the parent field error.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Cancel delete preserves an unused category; confirmation delete succeeds" time="6.111">
+<system-out><![CDATA[
+Then cancel preserves an unused category and confirm deletes it.............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Delete category containing a plant is rejected" time="4.599">
+<system-out><![CDATA[
+Then deleting a category with one plant shows the singular conflict and preserves both records.passed
+]]></system-out>
+</testcase>
+</testsuite>

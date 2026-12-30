@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="75.893" tests="30" skipped="0" failures="0" errors="0" timestamp="2026-12-29T18:27:20.749658100Z">
+<testcase classname="Admin Category Management API" name="Category list defaults to first page, 10 items, ID ascending" time="4.669">
+<system-out><![CDATA[
+Then category list defaults to first page, 10 items, ID ascending...........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Trim leading/trailing spaces before API category-name validation" time="0.869">
+<system-out><![CDATA[
+Then trim leading/trailing spaces before API category-name validation.......passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Allow identical category names under different main parents" time="1.304">
+<system-out><![CDATA[
+Then allow identical category names under different main parents............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject a parent-category ID that does not exist" time="0.656">
+<system-out><![CDATA[
+Then reject a parent-category ID that does not exist........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject self-parenting when editing a category" time="0.892">
+<system-out><![CDATA[
+Then reject self-parenting when editing a category..........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Create a valid main category with minimum-length name" time="0.671">
+<system-out><![CDATA[
+Then create a valid main category with minimum-length name..................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Create valid sub-category under a main category" time="0.961">
+<system-out><![CDATA[
+Then create valid sub-category under a main category........................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject missing category name" time="0.631">
+<system-out><![CDATA[
+Then reject missing category name...........................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject category name below minimum (2 characters)" time="0.551">
+<system-out><![CDATA[
+Then reject category name below minimum (2 characters)......................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject promoting a plant-containing sub-category to a main category" time="0.977">
+<system-out><![CDATA[
+Then reject promoting a plant-containing sub-category to a main category....passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject same-parent duplicate ignoring case" time="0.769">
+<system-out><![CDATA[
+Then reject same-parent duplicate ignoring case.............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject a sub-category as the parent of another sub-category" time="0.804">
+<system-out><![CDATA[
+Then reject a sub-category as the parent of another sub-category............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject moving main category with children under another parent" time="0.73">
+<system-out><![CDATA[
+Then reject moving main category with children under another parent.........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Reject deleting a category with two sub-categories" time="0.64">
+<system-out><![CDATA[
+Then reject deleting a category with two sub-categories.....................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management API" name="Delete unused category" time="0.514">
+<system-out><![CDATA[
+Then delete unused category.................................................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Category list shows 10 rows per page and default ID ascending" time="5.399">
+<system-out><![CDATA[
+Then the first category page shows ten records and the second shows three in ID order.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Search categories using mixed-case partial name" time="3.515">
+<system-out><![CDATA[
+Then mixed-case partial search finds Indoor and excludes Outdoor............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Filter category list by selected parent" time="4.002">
+<system-out><![CDATA[
+Then selecting a parent shows only its children.............................passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Sorting by Parent changes placement in ascending versus descending order" time="8.082">
+<system-out><![CDATA[
+Then sorting by parent puts roots first ascending and last descending with ID tie breaks.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="No matching category shows exact empty-state text" time="4.231">
+<system-out><![CDATA[
+Then a search with no matching categories shows No category found...........passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Trim surrounding spaces before creating a main category" time="3.727">
+<system-out><![CDATA[
+Then saving Greenhouse with surrounding spaces creates a trimmed main category.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Add a sub-category under an existing main category" time="3.334">
+<system-out><![CDATA[
+Then saving Shade under an existing main category displays its parent.......passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Empty Category Name displays required field error" time="2.697">
+<system-out><![CDATA[
+Then saving a blank category name shows the required field error without adding a row.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Reject category name exceeding 10 characters on Add page" time="2.543">
+<system-out><![CDATA[
+Then saving an eleven-character category name shows the length error without adding a row.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Duplicate name under same parent is rejected case-insensitively" time="2.689">
+<system-out><![CDATA[
+Then saving a lowercase duplicate under the same parent shows the duplicate error.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Parent dropdown contains only main categories and excludes edited category" time="3.152">
+<system-out><![CDATA[
+Then the edit parent dropdown lists main categories and excludes the edited category.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Edit existing category successfully" time="4.208">
+<system-out><![CDATA[
+Then editing an unused main category saves the new name on the same record..passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Prevent changing a plant-containing sub-category into a main category" time="2.588">
+<system-out><![CDATA[
+Then clearing the parent of a category containing a plant shows the parent field error.passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Cancel delete preserves an unused category; confirmation delete succeeds" time="5.181">
+<system-out><![CDATA[
+Then cancel preserves an unused category and confirm deletes it.............passed
+]]></system-out>
+</testcase>
+<testcase classname="Admin Category Management UI" name="Delete category containing a plant is rejected" time="4.549">
+<system-out><![CDATA[
+Then deleting a category with one plant shows the singular conflict and preserves both records.passed
+]]></system-out>
+</testcase>
+</testsuite>
