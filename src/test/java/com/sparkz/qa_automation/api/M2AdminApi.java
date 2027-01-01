@@ -1,4 +1,4 @@
-package lk.ac.mrt.itqa.categoryautomation.support;
+package com.sparkz.qa_automation.api;
 
 import groovy.json.JsonOutput;
 import io.restassured.response.Response;
@@ -16,10 +16,10 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.blankOrNullString;
 import static org.hamcrest.Matchers.not;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public final class AdminApi {
+public final class M2AdminApi {
     public static final String BASE_URL = System.getenv().getOrDefault("APP_BASE_URL", "http://localhost:8080");
     public static final String CATEGORIES = "/api/admin/categories";
     public static final boolean WORKBOOK_BASELINE = "true".equalsIgnoreCase(System.getenv("WORKBOOK_BASELINE"));
@@ -28,7 +28,7 @@ public final class AdminApi {
     private final Deque<Runnable> restorations = new ArrayDeque<>();
     private final String token;
 
-    public AdminApi() {
+    public M2AdminApi() {
         if (WORKBOOK_BASELINE && !"http://127.0.0.1:18080".equals(BASE_URL)) {
             throw new IllegalStateException("Workbook fixtures require the dedicated QA application on 127.0.0.1:18080");
         }
@@ -39,9 +39,7 @@ public final class AdminApi {
                 .body("data.token", not(blankOrNullString())).extract().path("data.token");
         if (WORKBOOK_BASELINE) {
             var current = search("");
-            assertEquals("Dedicated baseline category IDs",
-                    List.of(1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 21),
-                    current.stream().map(row -> ((Number) row.get("id")).intValue()).toList());
+            assertEquals(List.of(1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 21), current.stream().map(row -> ((Number) row.get("id")).intValue()).toList(), "Dedicated baseline category IDs");
             assertEquals("Indoor", get(2).path("data.name"));
             assertEquals("Outdoor", get(3).path("data.name"));
             assertEquals("Forest", get(9).path("data.name"));
@@ -49,7 +47,7 @@ public final class AdminApi {
             if (baseline == null) {
                 baseline = current;
             }
-            assertEquals("Previous scenario did not restore the category baseline", baseline, current);
+            assertEquals(baseline, current, "Previous scenario did not restore the category baseline");
         }
     }
 
@@ -94,15 +92,15 @@ public final class AdminApi {
 
     public long existing(String name, Long parent) {
         List<Long> ids = categoryIds(name, parent);
-        assertEquals("Expected one category named " + name + " under " + parent, 1, ids.size());
+        assertEquals(1, ids.size(), "Expected one category named " + name + " under " + parent);
         return ids.getFirst();
     }
 
     public long existingPlant(long category) {
         var result = request().queryParam("size", 100).get("/api/admin/plants")
                 .then().statusCode(200).extract().jsonPath();
-        assertEquals("Workbook baseline plant count", 1, result.getInt("data.totalElements"));
-        assertEquals("Workbook plant category", category, result.getLong("data.content[0].categoryId"));
+        assertEquals(1, result.getInt("data.totalElements"), "Workbook baseline plant count");
+        assertEquals(category, result.getLong("data.content[0].categoryId"), "Workbook plant category");
         return result.getLong("data.content[0].id");
     }
 
@@ -176,8 +174,7 @@ public final class AdminApi {
             String path = fixtures.pop();
             try {
                 int status = request().delete(path).statusCode();
-                assertFalse("Could not remove fixture " + path + " (HTTP " + status + ")",
-                        status != 200 && status != 204 && status != 404);
+                assertFalse(status != 200 && status != 204 && status != 404, "Could not remove fixture " + path + " (HTTP " + status + ")");
             } catch (RuntimeException | AssertionError error) {
                 if (failure == null) {
                     failure = new AssertionError("One or more scenario fixtures could not be removed");
@@ -197,7 +194,7 @@ public final class AdminApi {
         }
         if (WORKBOOK_BASELINE) {
             try {
-                assertEquals("Scenario changed the dedicated category baseline", baseline, search(""));
+                assertEquals(baseline, search(""), "Scenario changed the dedicated category baseline");
             } catch (RuntimeException | AssertionError error) {
                 if (failure == null) {
                     failure = new AssertionError("Could not verify the category baseline after cleanup");

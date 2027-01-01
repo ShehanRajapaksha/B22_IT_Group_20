@@ -1,4 +1,4 @@
-package lk.ac.mrt.itqa.categoryautomation.pages;
+package com.sparkz.qa_automation.pages.admin;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -12,17 +12,17 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 
-import static lk.ac.mrt.itqa.categoryautomation.support.AdminApi.BASE_URL;
-import static lk.ac.mrt.itqa.categoryautomation.support.AdminApi.credential;
+import static com.sparkz.qa_automation.api.M2AdminApi.BASE_URL;
+import static com.sparkz.qa_automation.api.M2AdminApi.credential;
 
-public final class CategoryPage {
+public final class M2CategoryPage {
     public static final String LIST = "/admin/categories";
     private static final By BODY_ROWS = By.cssSelector("#categories-body tr");
     private static final By ALERT = By.cssSelector("#page-alert .alert");
     private final WebDriver driver;
     private final WebDriverWait wait;
 
-    public CategoryPage(WebDriver driver) {
+    public M2CategoryPage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(8));
     }

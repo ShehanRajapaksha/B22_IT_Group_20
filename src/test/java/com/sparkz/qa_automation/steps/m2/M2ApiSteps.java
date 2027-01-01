@@ -1,4 +1,4 @@
-package lk.ac.mrt.itqa.categoryautomation.steps;
+package com.sparkz.qa_automation.steps.m2;
 
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
@@ -8,18 +8,18 @@ import io.restassured.response.Response;
 import java.util.List;
 import java.util.Map;
 
-import static lk.ac.mrt.itqa.categoryautomation.support.AdminApi.*;
-import lk.ac.mrt.itqa.categoryautomation.support.AdminApi;
+import static com.sparkz.qa_automation.api.M2AdminApi.*;
+import com.sparkz.qa_automation.api.M2AdminApi;
 import static org.hamcrest.Matchers.*;
-import static org.junit.Assert.*;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-public class CategoryApiSteps {
-    private AdminApi api;
+public class M2ApiSteps {
+    private M2AdminApi api;
 
     @Before("@original_api or @api_regression")
     public void authenticate() {
-        api = new AdminApi();
+        api = new M2AdminApi();
     }
 
     @After("@original_api or @api_regression")
@@ -32,7 +32,7 @@ public class CategoryApiSteps {
     @Then("category list defaults to first page, 10 items, ID ascending")
     public void defaultList() {
         int current = total();
-        assumeTrue("Requires exactly 13 categories. Found " + current + " and existing records are preserved", current <= 13);
+        assumeTrue(current <= 13, "Requires exactly 13 categories. Found " + current + " and existing records are preserved");
         int missing = 13 - current;
         for (int i = 0; i < missing; i++) {
             api.fixture(unique("Page"), null);
@@ -68,7 +68,7 @@ public class CategoryApiSteps {
     @Then("reject a parent-category ID that does not exist")
     public void rejectMissingParent() {
         requireAbsent("Lianas");
-        assumeTrue("Category ID 99999 must be absent", api.get(99999).statusCode() == 404);
+        assumeTrue(api.get(99999).statusCode() == 404, "Category ID 99999 must be absent");
         validation(api.create(category("Lianas", 99999L)), 400, "parentId", "Parent category not found");
         assertTrue(api.search("Lianas").isEmpty());
     }
@@ -102,7 +102,7 @@ public class CategoryApiSteps {
         response.then().body("data.name", equalTo("Ferns")).body("data.parentName", equalTo(parentName));
         assertEquals(parent, response.jsonPath().getLong("data.parentId"));
         Number id = response.path("data.id");
-        assertNotNull("Expected a newly created category ID", id);
+        assertNotNull(id, "Expected a newly created category ID");
         categoryDetails(id.longValue(), "Ferns", parent);
         categoryDetails(parent, parentName, null);
     }
@@ -195,12 +195,11 @@ public class CategoryApiSteps {
     }
 
     private void requireRootAbsent(String name) {
-        assumeTrue("Root category " + name + " must be absent before the scenario", api.categoryIds(name, null).isEmpty());
+        assumeTrue(api.categoryIds(name, null).isEmpty(), "Root category " + name + " must be absent before the scenario");
     }
 
     private void requireAbsent(String name) {
-        assumeTrue(name + " must be absent before the scenario",
-                api.search(name).stream().noneMatch(row -> name.equalsIgnoreCase((String) row.get("name"))));
+        assumeTrue(api.search(name).stream().noneMatch(row -> name.equalsIgnoreCase((String) row.get("name"))), name + " must be absent before the scenario");
     }
 
     private long created(String input, String expected, Long parent) {
@@ -208,7 +207,7 @@ public class CategoryApiSteps {
         response.then().body("data.name", equalTo(expected)).body("data.parentId",
                 parent == null ? nullValue() : equalTo(parent.intValue()));
         Number id = response.path("data.id");
-        assertTrue("Expected a newly created ID", id != null && id.longValue() > 0);
+        assertTrue(id != null && id.longValue() > 0, "Expected a newly created ID");
         return id.longValue();
     }
 

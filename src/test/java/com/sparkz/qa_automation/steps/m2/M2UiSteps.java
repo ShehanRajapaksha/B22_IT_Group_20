@@ -1,76 +1,55 @@
-package lk.ac.mrt.itqa.categoryautomation.steps;
+package com.sparkz.qa_automation.steps.m2;
 
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
-import io.cucumber.java.Scenario;
 import io.cucumber.java.en.Then;
-import lk.ac.mrt.itqa.categoryautomation.pages.CategoryPage;
-import lk.ac.mrt.itqa.categoryautomation.pages.CategoryPage.Row;
-import lk.ac.mrt.itqa.categoryautomation.support.AdminApi;
-import lk.ac.mrt.itqa.categoryautomation.support.Browsers;
-import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
+import com.sparkz.qa_automation.pages.admin.M2CategoryPage;
+import com.sparkz.qa_automation.pages.admin.M2CategoryPage.Row;
+import com.sparkz.qa_automation.api.M2AdminApi;
+import com.sparkz.qa_automation.config.DriverManager;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebDriverException;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-import static lk.ac.mrt.itqa.categoryautomation.pages.CategoryPage.LIST;
-import static lk.ac.mrt.itqa.categoryautomation.support.AdminApi.CATEGORIES;
-import static lk.ac.mrt.itqa.categoryautomation.support.AdminApi.WORKBOOK_BASELINE;
-import static lk.ac.mrt.itqa.categoryautomation.support.AdminApi.unique;
+import static com.sparkz.qa_automation.pages.admin.M2CategoryPage.LIST;
+import static com.sparkz.qa_automation.api.M2AdminApi.CATEGORIES;
+import static com.sparkz.qa_automation.api.M2AdminApi.WORKBOOK_BASELINE;
+import static com.sparkz.qa_automation.api.M2AdminApi.unique;
 import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assert.*;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-public class CategoryUiSteps {
-    private AdminApi api;
+public class M2UiSteps {
+    private M2AdminApi api;
     private WebDriver driver;
-    private CategoryPage page;
+    private M2CategoryPage page;
 
-    @Before("@original_ui or @ui_regression")
+    @Before(value = "@M2 and @ui", order = 11000)
     public void setup() {
-        api = new AdminApi();
-        driver = Browsers.chrome();
-        page = new CategoryPage(driver);
+        api = new M2AdminApi();
+        driver = DriverManager.getDriver();
+        page = new M2CategoryPage(driver);
         page.login();
     }
 
-    @After("@original_ui or @ui_regression")
-    public void teardown(Scenario scenario) {
-        try {
-            if (driver != null && scenario.isFailed()) {
-                try {
-                    scenario.attach(((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES),
-                            "image/png", "Browser failure");
-                } catch (WebDriverException error) {
-                    scenario.log("Browser screenshot unavailable: " + error.getClass().getSimpleName());
-                }
-            }
-        } finally {
-            try {
-                if (driver != null) {
-                    driver.quit();
-                }
-            } finally {
-                if (api != null) {
-                    api.cleanUp();
-                }
-            }
+    @After(value = "@M2 and @ui", order = 9000)
+    public void teardown() {
+        if (api != null) {
+            api.cleanUp();
         }
     }
 
     @Then("the first category page shows ten records and the second shows three in ID order")
     public void pagination() {
         int current = total();
-        assumeTrue("Requires exactly 13 categories. Found " + current + " and existing records are preserved", current <= 13);
+        assumeTrue(current <= 13, "Requires exactly 13 categories. Found " + current + " and existing records are preserved");
         for (int i = current; i < 13; i++) {
             api.fixture(unique("Page"), null);
         }
-        assertEquals("Pagination fixture count", 13, total());
+        assertEquals(13, total(), "Pagination fixture count");
         page.open("");
         List<Long> ids = new ArrayList<>(page.rows().stream().map(Row::id).toList());
         assertEquals(10, ids.size());
@@ -139,7 +118,7 @@ public class CategoryUiSteps {
 
     @Then("a search with no matching categories shows No category found")
     public void emptyList() {
-        assumeTrue("The original no-match search must have zero matches", api.search("ZZNoMatch987").isEmpty());
+        assumeTrue(api.search("ZZNoMatch987").isEmpty(), "The original no-match search must have zero matches");
         page.open("");
         page.search("ZZNoMatch987");
         assertEquals("No category found", page.emptyText());
@@ -190,7 +169,7 @@ public class CategoryUiSteps {
         assertEquals(expected, page.parentOptions());
         assertTrue(page.parentOptions().contains(outdoor));
         assertFalse(page.parentOptions().contains(indoor));
-        assertFalse("Child " + child + " must not appear in the parent dropdown", page.parentOptions().contains("Ferns"));
+        assertFalse(page.parentOptions().contains("Ferns"), "Child " + child + " must not appear in the parent dropdown");
     }
 
     @Then("editing an unused main category saves the new name on the same record")
@@ -266,7 +245,7 @@ public class CategoryUiSteps {
     public void invalidSize() {
         int expected = Math.min(total(), 10);
         page.open("?size=101");
-        assertFalse("Invalid address showed an error alert", page.hasAlert());
+        assertFalse(page.hasAlert(), "Invalid address showed an error alert");
         assertEquals(expected, page.rows().size());
     }
 
@@ -297,12 +276,12 @@ public class CategoryUiSteps {
     }
 
     private void assertCreated(String input, String expected, Long parent, String parentName) {
-        assumeTrue(expected + " must be absent under the target parent", matches(expected, parent).isEmpty());
+        assumeTrue(matches(expected, parent).isEmpty(), expected + " must be absent under the target parent");
         page.form(null);
         page.save(input, parent);
         String success = page.alert("success");
         List<Long> ids = matches(expected, parent);
-        assertEquals("Expected exactly one category from the successful UI submission", 1, ids.size());
+        assertEquals(1, ids.size(), "Expected exactly one category from the successful UI submission");
         api.track(CATEGORIES, ids.getFirst());
         assertEquals("Category created successfully", success);
         assertEquals(LIST, page.path());
