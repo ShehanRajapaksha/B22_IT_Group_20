@@ -14,7 +14,8 @@ import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PROPERTY_NAME;
  */
 @Suite
 @IncludeEngines("cucumber")
-@SelectClasspathResource("features/m4")
+@SelectClasspathResource("features/m4/m4_sales_ui.feature")
+@SelectClasspathResource("features/m4/m4_member4_bug_regressions.feature")
 @ConfigurationParameter(
         key = GLUE_PROPERTY_NAME,
         value = "com.sparkz.qa_automation.steps.m4,com.sparkz.qa_automation.config,com.sparkz.qa_automation.hooks"
