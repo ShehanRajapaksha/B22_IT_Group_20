@@ -5,12 +5,18 @@
 
   MySQL must already be running. The database password stays in the local
   application.yml in $SourceDir and is never stored in this repository.
+
+  With -Database the app uses that database instead of the one in
+  application.yml, and the database is EMPTIED first so that every test run
+  starts from the same state. Only names ending in _ci are accepted.
 #>
 param(
     [string]$SourceDir = 'C:\qa-training-app',
     [string]$DeployDir = 'C:\qa-training-app-deployed',
     [int]$Port = 8090,
-    [int]$TimeoutSeconds = 120
+    [int]$TimeoutSeconds = 120,
+    [string]$Database = '',
+    [string]$MysqlExe = 'C:\xampp\mysql\bin\mysql.exe'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,6 +29,9 @@ try {
         if (-not (Test-Path (Join-Path $SourceDir $name))) {
             throw "$name was not found in $SourceDir"
         }
+    }
+    if ($Database -and $Database -notmatch '^[A-Za-z0-9_]+_ci$') {
+        throw "Refusing to empty '$Database': the database name must end in _ci"
     }
     New-Item -ItemType Directory -Force $DeployDir | Out-Null
 
@@ -44,12 +53,34 @@ try {
     Copy-Item (Join-Path $SourceDir 'qa-training-app.jar'), (Join-Path $SourceDir 'application.yml') $DeployDir -Force
     if (Test-Path $logFile) { Remove-Item $logFile }
 
+    $dbArgument = ''
+    if ($Database) {
+        $settings = Get-Content (Join-Path $DeployDir 'application.yml') -Raw
+        if ($settings -notmatch '(?m)^\s*url:\s*["'']?(jdbc:mysql://([^:/\s]+):(\d+)/)[^?\s"'']+(\?[^\s"'']*)?') {
+            throw 'The MySQL url was not found in application.yml'
+        }
+        $jdbcUrl = $Matches[1] + $Database + $Matches[4]
+        $dbHost = $Matches[2]
+        $dbPort = $Matches[3]
+        # The first username/password pair belongs to spring.datasource.
+        $dbUser = [regex]::Match($settings, '(?m)^\s*username:\s*["'']?([^\s"'']+)').Groups[1].Value
+        $env:MYSQL_PWD = [regex]::Match($settings, '(?m)^\s*password:\s*["'']?([^\s"'']+)').Groups[1].Value
+        & $MysqlExe "--host=$dbHost" "--port=$dbPort" "--user=$dbUser" -e "DROP DATABASE IF EXISTS $Database; CREATE DATABASE $Database;"
+        $mysqlExit = $LASTEXITCODE
+        Remove-Item Env:MYSQL_PWD
+        if ($mysqlExit -ne 0) {
+            throw "Could not reset $Database. Is MySQL running, and does $dbUser have all privileges on it?"
+        }
+        $dbArgument = " `"--spring.datasource.url=$jdbcUrl`""
+        Write-Host "Database $Database is empty"
+    }
+
     $java = 'java.exe'
     if ($env:JAVA_HOME) { $java = Join-Path $env:JAVA_HOME 'bin\java.exe' }
 
     # Started through WMI so the app keeps running after the Jenkins build ends.
     $result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
-        CommandLine      = "`"$java`" -jar `"$jar`" --server.port=$Port --logging.file.name=app.log"
+        CommandLine      = "`"$java`" -jar `"$jar`" --server.port=$Port --logging.file.name=app.log$dbArgument"
         CurrentDirectory = $DeployDir
     }
     if ($result.ReturnValue -ne 0) { throw "The app could not be started (code $($result.ReturnValue))" }
