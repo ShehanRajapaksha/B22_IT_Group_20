@@ -23,6 +23,9 @@ public class TestContext {
     private String clientToken;
     private String inactiveClientToken;
     private String tamperedToken;
+    private String registrationUsername;
+    private String registrationEmail;
+    private String registrationPassword;
 
     private Response response;
     private Response guestBaselineResponse;
@@ -70,6 +73,30 @@ public class TestContext {
 
     public void setTamperedToken(String tamperedToken) {
         this.tamperedToken = tamperedToken;
+    }
+
+    public String getRegistrationUsername() {
+        return registrationUsername;
+    }
+
+    public void setRegistrationUsername(String registrationUsername) {
+        this.registrationUsername = registrationUsername;
+    }
+
+    public String getRegistrationEmail() {
+        return registrationEmail;
+    }
+
+    public void setRegistrationEmail(String registrationEmail) {
+        this.registrationEmail = registrationEmail;
+    }
+
+    public String getRegistrationPassword() {
+        return registrationPassword;
+    }
+
+    public void setRegistrationPassword(String registrationPassword) {
+        this.registrationPassword = registrationPassword;
     }
 
     public Response getResponse() {
