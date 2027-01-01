@@ -5,8 +5,9 @@
 
 // Each member starts with a newly deployed app and an empty database, so one
 // member's data cannot break another member's tests.
-def deployAndTest(String member) {
-    bat 'powershell -NoProfile -ExecutionPolicy Bypass -File ci\\deploy-app.ps1 -SourceDir "%APP_SOURCE%" -DeployDir "%APP_DEPLOY%" -Port %APP_PORT% -Database %APP_DATABASE%'
+def deployAndTest(String member, String seedFile = '') {
+    def seed = seedFile ? " -SeedFile ${seedFile}" : ''
+    bat "powershell -NoProfile -ExecutionPolicy Bypass -File ci\\deploy-app.ps1 -SourceDir \"%APP_SOURCE%\" -DeployDir \"%APP_DEPLOY%\" -Port %APP_PORT% -Database %APP_DATABASE%${seed}"
     for (type in ['Api', 'Ui']) {
         def suite = "${member}${type}Test"
         bat "call .\\mvnw.cmd -B test \"-Dtest=${suite}\" \"-Dbase.url=http://localhost:%APP_PORT%\" \"-Dheadless=true\" \"-Dmaven.test.failure.ignore=true\" \"-Dcucumber.plugin=html:target/cucumber-reports/${suite}.html\""
@@ -52,7 +53,7 @@ pipeline {
             steps { script { deployAndTest('M3') } }
         }
         stage('M4 tests') {
-            steps { script { deployAndTest('M4') } }
+            steps { script { deployAndTest('M4', 'ci\\seed-m4.sql') } }
         }
         stage('M5 tests') {
             steps { script { deployAndTest('M5') } }

@@ -9,6 +9,7 @@
   With -Database the app uses that database instead of the one in
   application.yml, and the database is EMPTIED first so that every test run
   starts from the same state. Only names ending in _ci are accepted.
+  -SeedFile then loads extra test data into that database.
 #>
 param(
     [string]$SourceDir = 'C:\qa-training-app',
@@ -16,6 +17,7 @@ param(
     [int]$Port = 8090,
     [int]$TimeoutSeconds = 120,
     [string]$Database = '',
+    [string]$SeedFile = '',
     [string]$MysqlExe = 'C:\xampp\mysql\bin\mysql.exe'
 )
 
@@ -32,6 +34,10 @@ try {
     }
     if ($Database -and $Database -notmatch '^[A-Za-z0-9_]+_ci$') {
         throw "Refusing to empty '$Database': the database name must end in _ci"
+    }
+    if ($SeedFile) {
+        if (-not $Database) { throw '-SeedFile can only be used together with -Database' }
+        if (-not (Test-Path $SeedFile)) { throw "$SeedFile was not found" }
     }
     New-Item -ItemType Directory -Force $DeployDir | Out-Null
 
@@ -64,7 +70,8 @@ try {
         $dbPort = $Matches[3]
         # The first username/password pair belongs to spring.datasource.
         $dbUser = [regex]::Match($settings, '(?m)^\s*username:\s*["'']?([^\s"'']+)').Groups[1].Value
-        $env:MYSQL_PWD = [regex]::Match($settings, '(?m)^\s*password:\s*["'']?([^\s"'']+)').Groups[1].Value
+        $dbPassword = [regex]::Match($settings, '(?m)^\s*password:\s*["'']?([^\s"'']+)').Groups[1].Value
+        $env:MYSQL_PWD = $dbPassword
         & $MysqlExe "--host=$dbHost" "--port=$dbPort" "--user=$dbUser" -e "DROP DATABASE IF EXISTS $Database; CREATE DATABASE $Database;"
         $mysqlExit = $LASTEXITCODE
         Remove-Item Env:MYSQL_PWD
@@ -95,6 +102,14 @@ try {
             $health = Invoke-RestMethod $healthUrl -TimeoutSec 5
             if ($health.data.status -eq 'UP' -and $health.data.database -eq 'UP') {
                 Write-Host "Health check passed: $healthUrl"
+                if ($SeedFile) {
+                    $env:MYSQL_PWD = $dbPassword
+                    Get-Content $SeedFile | & $MysqlExe "--host=$dbHost" "--port=$dbPort" "--user=$dbUser" $Database
+                    $seedExit = $LASTEXITCODE
+                    Remove-Item Env:MYSQL_PWD
+                    if ($seedExit -ne 0) { Write-Host "DEPLOYMENT FAILED: $SeedFile could not be loaded"; exit 1 }
+                    Write-Host "Loaded test data from $SeedFile"
+                }
                 exit 0
             }
         } catch { }
