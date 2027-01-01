@@ -40,13 +40,13 @@ public class Hooks {
         m1DataSeeder.ensureInactiveClientDeactivated();
     }
 
-    @Before("@M1 and @ui")
+    @Before("@ui")
     public void setUpUi() {
         WebDriver driver = DriverManager.getDriver();
         driver.manage().deleteAllCookies();
     }
 
-    @After("@M1 and @ui")
+    @After("@ui")
     public void tearDownUi(Scenario scenario) {
         try {
             if (scenario.isFailed() && DriverManager.hasDriver()) {
