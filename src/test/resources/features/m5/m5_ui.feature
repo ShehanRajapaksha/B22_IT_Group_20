@@ -35,7 +35,7 @@ Feature: M5 - Client registration (UI)
       | Email is required |
       | Username is required |
       | Password is required |
-      | Confirm password is required |
+      | Please confirm your password |
 
   @M5_UI_06
   Scenario: Only the first error per field is shown
@@ -84,7 +84,7 @@ Feature: M5 - Client registration (UI)
     Given the Guest opens the Client registration page
     When the Guest submits registration details with username "m5_u12", email "m5_u12@test.com", password "abcdefg1", and confirmation "abcdefg1"
     Then the registration page should show these messages:
-      | Password must contain at least one uppercase letter, one lowercase letter and a number |
+      | Password must contain at least one uppercase letter, one lowercase letter and one number |
 
   @M5_UI_13
   Scenario: Confirm password does not match

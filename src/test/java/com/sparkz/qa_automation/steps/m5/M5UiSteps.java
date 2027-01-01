@@ -12,9 +12,12 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.Duration;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,6 +33,13 @@ public class M5UiSteps {
 
     private WebDriver driver() {
         return DriverManager.getDriver();
+    }
+
+    /** Waits for content the page renders after an API call (header session check, plant list). */
+    private void waitUntil(BooleanSupplier condition, String description) {
+        new WebDriverWait(driver(), Duration.ofSeconds(TestConfig.getTimeoutSeconds()))
+                .withMessage(description)
+                .until(d -> condition.getAsBoolean());
     }
 
     @Given("the Guest opens the Client registration page")
@@ -102,7 +112,7 @@ public class M5UiSteps {
     @Then("the Client header should show username {string}, My Purchases, and Logout")
     public void clientHeaderShouldShowClientLinks(String username) {
         ClientHeaderComponent header = new ClientHeaderComponent(driver());
-        assertTrue(header.isUsernameDisplayed(username), "Client username should be visible");
+        waitUntil(() -> header.isUsernameDisplayed(username), "Client username should be visible");
         assertTrue(header.isMyPurchasesLinkDisplayed(), "Client header should show My Purchases");
         assertTrue(header.isLogoutDisplayed(), "Client header should show Logout");
     }
@@ -154,6 +164,6 @@ public class M5UiSteps {
         ClientCatalogPage catalogPage = new ClientCatalogPage(driver());
         catalogPage.waitForUrlContains(ClientCatalogPage.CATALOG_PATH);
         assertEquals(ClientCatalogPage.CATALOG_PATH, catalogPage.getCurrentPath());
-        assertTrue(catalogPage.isCatalogLoaded(), "Plant Catalog should be displayed");
+        waitUntil(catalogPage::isCatalogLoaded, "Plant Catalog should be displayed");
     }
 }

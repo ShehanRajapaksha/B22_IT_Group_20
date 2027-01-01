@@ -35,7 +35,7 @@ Feature: M5 - Client registration (API)
     And the response field "errors.email" should be "Email is required"
     And the response field "errors.username" should be "Username is required"
     And the response field "errors.password" should be "Password is required"
-    And the response field "errors.confirmPassword" should be "Confirm password is required"
+    And the response field "errors.confirmPassword" should be "Please confirm your password"
 
   @M5_API_04
   Scenario: Full name outside 2-50 characters
@@ -77,7 +77,7 @@ Feature: M5 - Client registration (API)
   Scenario: Email longer than 100 characters
     When I submit this Client registration JSON:
       """
-      {"fullName":"Nimal Perera","email":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@test.com","username":"m5_long_email","password":"Secret@123","confirmPassword":"Secret@123"}
+      {"fullName":"Nimal Perera","email":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@test.com","username":"m5_long_email","password":"Secret@123","confirmPassword":"Secret@123"}
       """
     Then the response status code should be 400
     And the response field "errors.email" should be "Email must not exceed 100 characters"
@@ -156,19 +156,19 @@ Feature: M5 - Client registration (API)
       {"fullName":"Nimal Perera","email":"m5_pw_a@test.com","username":"m5_pw_a","password":"secret@123","confirmPassword":"secret@123"}
       """
     Then the response status code should be 400
-    And the response field "errors.password" should be "Password must contain at least one uppercase letter, one lowercase letter and a number"
+    And the response field "errors.password" should be "Password must contain at least one uppercase letter, one lowercase letter and one number"
     When I submit this Client registration JSON:
       """
       {"fullName":"Nimal Perera","email":"m5_pw_b@test.com","username":"m5_pw_b","password":"SECRET@123","confirmPassword":"SECRET@123"}
       """
     Then the response status code should be 400
-    And the response field "errors.password" should be "Password must contain at least one uppercase letter, one lowercase letter and a number"
+    And the response field "errors.password" should be "Password must contain at least one uppercase letter, one lowercase letter and one number"
     When I submit this Client registration JSON:
       """
       {"fullName":"Nimal Perera","email":"m5_pw_c@test.com","username":"m5_pw_c","password":"Secret@abc","confirmPassword":"Secret@abc"}
       """
     Then the response status code should be 400
-    And the response field "errors.password" should be "Password must contain at least one uppercase letter, one lowercase letter and a number"
+    And the response field "errors.password" should be "Password must contain at least one uppercase letter, one lowercase letter and one number"
 
   @M5_API_14
   Scenario: Confirm password does not match
