@@ -1,6 +1,7 @@
 package com.sparkz.qa_automation.steps.m1;
 
 import com.sparkz.qa_automation.api.ApiClient;
+import com.sparkz.qa_automation.api.M1TestUserSetup;
 import com.sparkz.qa_automation.config.TestConfig;
 import com.sparkz.qa_automation.context.TestContext;
 import io.cucumber.java.en.And;
@@ -30,6 +31,9 @@ public class M1ApiSteps {
     @Autowired
     private ApiClient apiClient;
 
+    @Autowired
+    private M1TestUserSetup testUserSetup;
+
     @Given("I have a valid Admin bearer token")
     public void iHaveAValidAdminBearerToken() {
         if (context.getAdminToken() == null) {
@@ -42,6 +46,17 @@ public class M1ApiSteps {
         if (context.getClientToken() == null) {
             context.setClientToken(apiClient.loginAsClient());
         }
+    }
+
+    @Given("the inactive test client is registered through the registration API")
+    public void inactiveTestClientIsRegisteredThroughRegistrationApi() {
+        String adminToken = context.getAdminToken();
+        if (adminToken == null) {
+            adminToken = apiClient.loginAsAdmin();
+            context.setAdminToken(adminToken);
+        }
+        context.setInactiveClientId(testUserSetup.ensureInactiveClientRegistered(adminToken).id());
+        context.setRestoreInactiveClientInAfter(true);
     }
 
     @And("I tamper the last 4 characters of the Admin token with {string}")
@@ -74,12 +89,9 @@ public class M1ApiSteps {
     public void inactiveClientIsActiveWithIssuedToken(String mePath) {
         String adminToken = context.getAdminToken();
         String username = TestConfig.getInactiveClientUsername();
-        long userId = apiClient.resolveUserIdByUsername(
-                adminToken, username, TestConfig.getInactiveClientIdFallback());
+        long userId = testUserSetup.ensureInactiveClientActive(adminToken).id();
         context.setInactiveClientId(userId);
-
-        // Ensure user is active before issuing a token.
-        apiClient.activateUser(adminToken, userId);
+        context.setRestoreInactiveClientInAfter(true);
 
         String inactiveToken = apiClient.loginAsClient(username, TestConfig.getInactiveClientPassword());
         context.setInactiveClientToken(inactiveToken);
@@ -91,20 +103,15 @@ public class M1ApiSteps {
 
     @And("the Admin deactivates the inactive test client via API")
     public void adminDeactivatesInactiveTestClientViaApi() {
-        Response deactivateResponse = apiClient.deactivateUser(context.getAdminToken(), context.getInactiveClientId());
-        assertEquals(200, deactivateResponse.statusCode(),
-                "Expected deactivate endpoint to return 200: " + deactivateResponse.asString());
-        context.setReactivateInactiveClientInAfter(true);
+        testUserSetup.ensureInactiveClientInactive(
+                context.getAdminToken(), context.getInactiveClientId());
+        context.setRestoreInactiveClientInAfter(true);
     }
 
     @And("the Admin reactivates the inactive test client via API")
     public void adminReactivatesInactiveTestClientViaApi() {
-        Response activateResponse = apiClient.activateUser(context.getAdminToken(), context.getInactiveClientId());
-        assertEquals(200, activateResponse.statusCode(),
-                "Expected activate endpoint to return 200: " + activateResponse.asString());
-        assertEquals("User activated successfully.", activateResponse.jsonPath().getString("message"),
-                "Unexpected reactivation message");
-        context.setReactivateInactiveClientInAfter(false);
+        testUserSetup.ensureInactiveClientActive(context.getAdminToken());
+        context.setRestoreInactiveClientInAfter(true);
     }
 
     @When("I send a GET request to {string} without an Authorization header")

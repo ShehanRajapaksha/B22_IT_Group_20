@@ -1,6 +1,7 @@
 package com.sparkz.qa_automation.steps.m1;
 
 import com.sparkz.qa_automation.api.ApiClient;
+import com.sparkz.qa_automation.api.M1TestUserSetup;
 import com.sparkz.qa_automation.config.DriverManager;
 import com.sparkz.qa_automation.config.TestConfig;
 import com.sparkz.qa_automation.context.TestContext;
@@ -37,6 +38,9 @@ public class M1UiSteps {
     @Autowired
     private ApiClient apiClient;
 
+    @Autowired
+    private M1TestUserSetup testUserSetup;
+
     private WebDriver driver() {
         return DriverManager.getDriver();
     }
@@ -68,12 +72,9 @@ public class M1UiSteps {
         context.setAdminToken(adminToken);
 
         String inactiveUsername = TestConfig.getInactiveClientUsername();
-        long inactiveId = apiClient.resolveUserIdByUsername(
-                adminToken, inactiveUsername, TestConfig.getInactiveClientIdFallback());
+        long inactiveId = testUserSetup.ensureInactiveClientActive(adminToken).id();
         context.setInactiveClientId(inactiveId);
-
-        // Ensure the account starts active before logging in.
-        apiClient.activateUser(adminToken, inactiveId);
+        context.setRestoreInactiveClientInAfter(true);
 
         ClientLoginPage clientLoginPage = new ClientLoginPage(driver()).open();
         clientLoginPage.login(inactiveUsername, TestConfig.getInactiveClientPassword());
@@ -93,7 +94,7 @@ public class M1UiSteps {
 
         AdminUsersPage usersPage = new AdminUsersPage(adminDriver).open();
         usersPage.deactivateUserByUsername(TestConfig.getInactiveClientUsername());
-        context.setReactivateInactiveClientInAfter(true);
+        context.setRestoreInactiveClientInAfter(true);
     }
 
     @Given("the inactive test client is deactivated and logged out")
@@ -101,11 +102,12 @@ public class M1UiSteps {
         String adminToken = apiClient.loginAsAdmin();
         context.setAdminToken(adminToken);
 
-        long inactiveId = apiClient.resolveUserIdByUsername(
-                adminToken, TestConfig.getInactiveClientUsername(), TestConfig.getInactiveClientIdFallback());
+        long registeredId = context.getInactiveClientId() != null
+                ? context.getInactiveClientId()
+                : testUserSetup.ensureInactiveClientRegistered(adminToken).id();
+        long inactiveId = testUserSetup.ensureInactiveClientInactive(adminToken, registeredId).id();
         context.setInactiveClientId(inactiveId);
-        apiClient.deactivateUser(adminToken, inactiveId);
-        context.setReactivateInactiveClientInAfter(true);
+        context.setRestoreInactiveClientInAfter(true);
 
         driver().manage().deleteAllCookies();
     }

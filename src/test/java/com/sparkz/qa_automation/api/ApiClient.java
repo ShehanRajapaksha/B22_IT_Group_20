@@ -56,6 +56,15 @@ public class ApiClient {
                 .post(path);
     }
 
+    public Response registerClient(Map<String, ?> body) {
+        return RestAssured.given()
+                .spec(baseRequest())
+                .header("X-Requested-With", "XMLHttpRequest")
+                .body(body)
+                .when()
+                .post(M1Endpoints.CLIENT_REGISTER);
+    }
+
     public Response patch(String path, String bearerToken, Map<String, ?> pathParams) {
         return RestAssured.given()
                 .spec(authorizedRequest(bearerToken))

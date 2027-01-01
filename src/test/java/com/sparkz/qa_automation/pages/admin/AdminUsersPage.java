@@ -4,6 +4,7 @@ import com.sparkz.qa_automation.pages.BasePage;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoAlertPresentException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -59,9 +60,18 @@ public class AdminUsersPage extends BasePage {
         searchUser(username);
         By rowButton = By.xpath("//table//tbody//tr[.//*[normalize-space()='" + username + "']]"
                 + "//button[contains(normalize-space(),'" + buttonText + "')]");
-        WebElement button = wait.until(ExpectedConditions.elementToBeClickable(rowButton));
-        scrollIntoView(button);
-        button.click();
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                WebElement button = wait.until(ExpectedConditions.elementToBeClickable(rowButton));
+                scrollIntoView(button);
+                button.click();
+                break;
+            } catch (StaleElementReferenceException exception) {
+                if (attempt == 1) {
+                    throw exception;
+                }
+            }
+        }
 
         if (expectConfirmationModal) {
             if (isDisplayed(CONFIRM_OK_BUTTON) || waitForConfirmOrAlert()) {

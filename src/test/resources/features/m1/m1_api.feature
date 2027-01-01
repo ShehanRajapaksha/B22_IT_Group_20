@@ -105,6 +105,7 @@ Feature: M1 - API Authentication, Authorization, Health, and Dashboard Summary
   @M1_API_12
   Scenario: M1_API_12 - Deactivated Client's existing token
     Given I have a valid Admin bearer token
+    And the inactive test client is registered through the registration API
     And the inactive test client is active and has an issued token verified via GET "/api/client/me"
     And the Admin deactivates the inactive test client via API
     When I send a GET request to "/api/client/me" with the inactive client's old token
@@ -115,6 +116,7 @@ Feature: M1 - API Authentication, Authorization, Health, and Dashboard Summary
   @M1_API_13
   Scenario: M1_API_13 - Old token rejected after reactivation
     Given I have a valid Admin bearer token
+    And the inactive test client is registered through the registration API
     And the inactive test client is active and has an issued token verified via GET "/api/client/me"
     And the Admin deactivates the inactive test client via API
     And the Admin reactivates the inactive test client via API
@@ -134,6 +136,8 @@ Feature: M1 - API Authentication, Authorization, Health, and Dashboard Summary
   @M1_API_15
   Scenario: M1_API_15 - Dashboard summary counts
     Given I have a valid Admin bearer token
+    And the inactive test client is registered through the registration API
+    And the Admin deactivates the inactive test client via API
     When I send a GET request to "/api/admin/dashboard/summary" with the Admin token
     Then the response status code should be 200
     And the response field "message" should be "Dashboard summary retrieved successfully"

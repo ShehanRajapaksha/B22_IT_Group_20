@@ -54,7 +54,8 @@ Feature: M1 - Authentication, Session Isolation, and Admin Dashboard (UI)
 
   @M1_UI_08
   Scenario: M1_UI_08 - Client deactivated during active session
-    Given the inactive test client is active and logged in to the Client App
+    Given the inactive test client is registered through the registration API
+    And the inactive test client is active and logged in to the Client App
     And an Admin deactivates the inactive test client from the Admin App in another browser
     When the Client clicks the My Purchases link in the header
     Then the Client should be redirected to the Client login page "/client/login"
@@ -62,7 +63,8 @@ Feature: M1 - Authentication, Session Isolation, and Admin Dashboard (UI)
 
   @M1_UI_09
   Scenario: M1_UI_09 - Inactive Client can browse as Guest
-    Given the inactive test client is deactivated and logged out
+    Given the inactive test client is registered through the registration API
+    And the inactive test client is deactivated and logged out
     When the Guest opens "/client/plants"
     Then the Plant Catalog page should be loaded
     When the Guest clicks a plant to open its details page
@@ -103,6 +105,8 @@ Feature: M1 - Authentication, Session Isolation, and Admin Dashboard (UI)
   @M1_UI_14
   Scenario: M1_UI_14 - Dashboard Client Users counts
     Given the user is logged in to the Admin App with default admin credentials
+    And the inactive test client is registered through the registration API
+    And the Admin deactivates the inactive test client via API
     When the user navigates to "/admin/dashboard"
     Then the Client Users card should show total 2, active 1, and inactive 1
 

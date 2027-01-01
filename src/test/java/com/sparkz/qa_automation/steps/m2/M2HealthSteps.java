@@ -1,5 +1,6 @@
 package com.sparkz.qa_automation.steps.m2;
 
+import com.sparkz.qa_automation.config.TestConfig;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
@@ -12,9 +13,8 @@ public class M2HealthSteps {
 
     @When("I request the application health endpoint")
     public void requestApplicationHealth() {
-        String baseUrl = System.getenv().getOrDefault("APP_BASE_URL", "http://localhost:8080");
         response = given()
-                .baseUri(baseUrl)
+                .baseUri(TestConfig.getAppBaseUrl())
                 .accept("application/json")
                 .get("/api/health");
     }

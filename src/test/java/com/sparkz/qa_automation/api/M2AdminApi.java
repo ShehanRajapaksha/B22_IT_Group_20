@@ -1,5 +1,6 @@
 package com.sparkz.qa_automation.api;
 
+import com.sparkz.qa_automation.config.TestConfig;
 import groovy.json.JsonOutput;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
@@ -20,9 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public final class M2AdminApi {
-    public static final String BASE_URL = System.getenv().getOrDefault("APP_BASE_URL", "http://localhost:8080");
+    public static final String BASE_URL = TestConfig.getAppBaseUrl();
     public static final String CATEGORIES = "/api/admin/categories";
-    public static final boolean WORKBOOK_BASELINE = "true".equalsIgnoreCase(System.getenv("WORKBOOK_BASELINE"));
+    public static final boolean WORKBOOK_BASELINE = TestConfig.isWorkbookBaselineEnabled();
     private static List<Map<String, Object>> baseline;
     private final Deque<String> fixtures = new ArrayDeque<>();
     private final Deque<Runnable> restorations = new ArrayDeque<>();
@@ -33,7 +34,9 @@ public final class M2AdminApi {
             throw new IllegalStateException("Workbook fixtures require the dedicated QA application on 127.0.0.1:18080");
         }
         token = given().baseUri(BASE_URL).contentType("application/json")
-                .body(JsonOutput.toJson(Map.of("username", credential("ADMIN_USERNAME"), "password", credential("ADMIN_PASSWORD"))))
+                .body(JsonOutput.toJson(Map.of(
+                        "username", TestConfig.getAdminUsername(),
+                        "password", TestConfig.getAdminPassword())))
                 .post("/api/admin/auth/login")
                 .then().statusCode(200).body("success", equalTo(true))
                 .body("data.token", not(blankOrNullString())).extract().path("data.token");
@@ -49,14 +52,6 @@ public final class M2AdminApi {
             }
             assertEquals(baseline, current, "Previous scenario did not restore the category baseline");
         }
-    }
-
-    public static String credential(String key) {
-        String value = System.getenv(key);
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Set " + key + " in the local test environment");
-        }
-        return value;
     }
 
     public RequestSpecification request() {

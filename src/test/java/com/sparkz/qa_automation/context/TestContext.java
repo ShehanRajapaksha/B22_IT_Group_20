@@ -30,7 +30,7 @@ public class TestContext {
     private Integer initialCategoryCount;
     private Integer initialPlantQuantity;
     private Long inactiveClientId;
-    private boolean reactivateInactiveClientInAfter;
+    private boolean restoreInactiveClientInAfter;
 
     private final Map<String, Integer> dashboardCounts = new HashMap<>();
     private final Map<String, Integer> listPageCounts = new HashMap<>();
@@ -112,12 +112,12 @@ public class TestContext {
         this.inactiveClientId = inactiveClientId;
     }
 
-    public boolean isReactivateInactiveClientInAfter() {
-        return reactivateInactiveClientInAfter;
+    public boolean isRestoreInactiveClientInAfter() {
+        return restoreInactiveClientInAfter;
     }
 
-    public void setReactivateInactiveClientInAfter(boolean reactivateInactiveClientInAfter) {
-        this.reactivateInactiveClientInAfter = reactivateInactiveClientInAfter;
+    public void setRestoreInactiveClientInAfter(boolean restoreInactiveClientInAfter) {
+        this.restoreInactiveClientInAfter = restoreInactiveClientInAfter;
     }
 
     public Map<String, Integer> getDashboardCounts() {

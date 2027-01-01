@@ -61,6 +61,15 @@ public final class TestConfig {
         return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
+    public static String getAppBaseUrl() {
+        String url = get("app.base.url", getBaseUrl());
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+    }
+
+    public static boolean isWorkbookBaselineEnabled() {
+        return getBoolean("workbook.baseline", false);
+    }
+
     public static String getBrowser() {
         return get("browser", "chrome").toLowerCase();
     }

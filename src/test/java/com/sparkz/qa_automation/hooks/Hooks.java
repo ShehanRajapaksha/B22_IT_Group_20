@@ -2,9 +2,9 @@ package com.sparkz.qa_automation.hooks;
 
 import com.sparkz.qa_automation.api.ApiClient;
 import com.sparkz.qa_automation.api.M1DataSeeder;
+import com.sparkz.qa_automation.api.M1TestUserSetup;
 import com.sparkz.qa_automation.api.endpoints.M1Endpoints;
 import com.sparkz.qa_automation.config.DriverManager;
-import com.sparkz.qa_automation.config.TestConfig;
 import com.sparkz.qa_automation.context.TestContext;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
@@ -30,14 +30,12 @@ public class Hooks {
     @Autowired
     private M1DataSeeder m1DataSeeder;
 
+    @Autowired
+    private M1TestUserSetup testUserSetup;
+
     @Before(value = "@M1", order = 0)
     public void ensureM1BaselineData() {
         m1DataSeeder.ensureSeeded();
-    }
-
-    @Before(value = "@M1_API_15 or @M1_UI_14", order = 1)
-    public void ensureInactiveClientStateForDashboardCounts() {
-        m1DataSeeder.ensureInactiveClientDeactivated();
     }
 
     @Before("@ui")
@@ -65,21 +63,16 @@ public class Hooks {
 
     @After(order = 1)
     public void restoreTestUserState() {
-        if (context.isReactivateInactiveClientInAfter() && context.getInactiveClientId() != null) {
+        if (context.isRestoreInactiveClientInAfter() && context.getInactiveClientId() != null) {
             try {
-                if (TestConfig.isM1AutoSeedEnabled()) {
-                    // Keep the dedicated M1 inactive client in its baseline INACTIVE state.
-                    m1DataSeeder.ensureInactiveClientDeactivated();
-                } else {
-                    String adminToken = context.getAdminToken() != null
-                            ? context.getAdminToken()
-                            : apiClient.loginAsAdmin();
-                    apiClient.activateUser(adminToken, context.getInactiveClientId());
-                }
+                String adminToken = context.getAdminToken() != null
+                        ? context.getAdminToken()
+                        : apiClient.loginAsAdmin();
+                testUserSetup.ensureInactiveClientInactive(adminToken, context.getInactiveClientId());
             } catch (Exception ignored) {
                 // Keep cleanup best-effort so original test assertion failure is not masked.
             } finally {
-                context.setReactivateInactiveClientInAfter(false);
+                context.setRestoreInactiveClientInAfter(false);
             }
         }
     }

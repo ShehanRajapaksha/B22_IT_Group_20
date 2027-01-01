@@ -2,7 +2,6 @@ package com.sparkz.qa_automation.api;
 
 import com.sparkz.qa_automation.api.endpoints.M1Endpoints;
 import com.sparkz.qa_automation.config.TestConfig;
-import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -18,7 +17,6 @@ import java.util.Map;
  *   <li>Categories: M1Main (main), M1SubA and M1SubB (sub-categories)</li>
  *   <li>Plants (final stock): M1 Zero (0), M1 Four (4, id 2 on empty DB), M1 Five (5), M1 Twenty (20)</li>
  *   <li>Sales: 1 Admin sale (2 x M1 Twenty @ 10.00 = 20.00), 1 Client purchase (1 x M1 Four @ 15.50 = 15.50)</li>
- *   <li>User: m1_inactive (registered and deactivated)</li>
  * </ul>
  */
 @Component
@@ -69,17 +67,6 @@ public class M1DataSeeder {
         }
     }
 
-    /**
-     * Ensures the dedicated inactive test client exists and is currently INACTIVE.
-     */
-    public void ensureInactiveClientDeactivated() {
-        if (!TestConfig.isM1AutoSeedEnabled()) {
-            return;
-        }
-        String adminToken = apiClient.loginAsAdmin();
-        ensureInactiveClient(adminToken, true);
-    }
-
     private void seedMissingData() {
         String adminToken = apiClient.loginAsAdmin();
 
@@ -120,9 +107,6 @@ public class M1DataSeeder {
                     clientToken);
             assertCreated(purchaseResp, "create Client purchase for " + PLANT_FOUR);
         }
-
-        // 5. Dedicated inactive client user
-        ensureInactiveClient(adminToken, true);
     }
 
     private long findOrCreateCategory(
@@ -174,78 +158,6 @@ public class M1DataSeeder {
         return false;
     }
 
-    private void ensureInactiveClient(String adminToken, boolean deactivate) {
-        String username = TestConfig.getInactiveClientUsername();
-        String password = TestConfig.getInactiveClientPassword();
-
-        Map<String, Object> existing = findUserByUsername(adminToken, username);
-        long userId;
-        String currentStatus;
-        if (existing == null) {
-            Map<String, Object> body = Map.of(
-                    "fullName", "M1 Inactive",
-                    "email", username + "@qatraining.local",
-                    "username", username,
-                    "password", password,
-                    "confirmPassword", password);
-            // Send X-Requested-With so the seeded user is created through the same path as the UI
-            // registration flow (without touching ApiClient, so actual API tests stay unaltered).
-            Response registerResp = RestAssured.given()
-                    .spec(apiClient.baseRequest())
-                    .header("X-Requested-With", "XMLHttpRequest")
-                    .body(body)
-                    .when()
-                    .post(M1Endpoints.CLIENT_REGISTER);
-            if (registerResp.statusCode() == 200 || registerResp.statusCode() == 201) {
-                Number idNum = registerResp.jsonPath().get("data.user.id");
-                if (idNum == null) {
-                    idNum = registerResp.jsonPath().get("data.id");
-                }
-                userId = idNum != null
-                        ? idNum.longValue()
-                        : requireUserByUsername(adminToken, username).id();
-                currentStatus = "ACTIVE";
-            } else if (registerResp.statusCode() == 409) {
-                UserLookup found = requireUserByUsername(adminToken, username);
-                userId = found.id();
-                currentStatus = found.status();
-            } else {
-                throw new IllegalStateException("Failed to register inactive test client '" + username
-                        + "': HTTP " + registerResp.statusCode() + " - " + registerResp.asString());
-            }
-        } else {
-            userId = toLong(existing.get("id"));
-            currentStatus = String.valueOf(existing.get("status"));
-        }
-
-        if (deactivate && !"INACTIVE".equalsIgnoreCase(currentStatus)) {
-            Response resp = apiClient.deactivateUser(adminToken, userId);
-            if (resp.statusCode() != 200) {
-                throw new IllegalStateException("Failed to deactivate test client '" + username
-                        + "': HTTP " + resp.statusCode() + " - " + resp.asString());
-            }
-        }
-    }
-
-    private Map<String, Object> findUserByUsername(String adminToken, String username) {
-        List<Map<String, Object>> users = fetchContentList(
-                M1Endpoints.ADMIN_USERS + "?size=100&search=" + username, adminToken);
-        for (Map<String, Object> user : users) {
-            if (username.equalsIgnoreCase(String.valueOf(user.get("username")))) {
-                return user;
-            }
-        }
-        return null;
-    }
-
-    private UserLookup requireUserByUsername(String adminToken, String username) {
-        Map<String, Object> user = findUserByUsername(adminToken, username);
-        if (user == null) {
-            throw new IllegalStateException("Expected user '" + username + "' to exist in " + M1Endpoints.ADMIN_USERS);
-        }
-        return new UserLookup(toLong(user.get("id")), String.valueOf(user.get("status")));
-    }
-
     private List<Map<String, Object>> fetchContentList(String path, String adminToken) {
         Response response = apiClient.get(path, adminToken);
         if (response.statusCode() != 200) {
@@ -291,6 +203,4 @@ public class M1DataSeeder {
     private record PlantLookup(long id, int quantity, boolean created) {
     }
 
-    private record UserLookup(long id, String status) {
-    }
 }

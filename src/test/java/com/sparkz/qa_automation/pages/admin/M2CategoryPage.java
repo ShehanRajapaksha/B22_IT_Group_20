@@ -1,5 +1,6 @@
 package com.sparkz.qa_automation.pages.admin;
 
+import com.sparkz.qa_automation.config.TestConfig;
 import org.openqa.selenium.By;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
@@ -13,7 +14,6 @@ import java.time.Duration;
 import java.util.List;
 
 import static com.sparkz.qa_automation.api.M2AdminApi.BASE_URL;
-import static com.sparkz.qa_automation.api.M2AdminApi.credential;
 
 public final class M2CategoryPage {
     public static final String LIST = "/admin/categories";
@@ -29,8 +29,8 @@ public final class M2CategoryPage {
 
     public void login() {
         driver.get(BASE_URL + "/admin/login");
-        visible("login-username").sendKeys(credential("ADMIN_USERNAME"));
-        visible("login-password").sendKeys(credential("ADMIN_PASSWORD"));
+        visible("login-username").sendKeys(TestConfig.getAdminUsername());
+        visible("login-password").sendKeys(TestConfig.getAdminPassword());
         click("login-submit");
         wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/admin/login")));
     }
