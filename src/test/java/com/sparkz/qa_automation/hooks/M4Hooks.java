@@ -9,12 +9,12 @@ public class M4Hooks {
     @Before("@M4 and @ui")
     public void setUp() {
         M4DriverManager.getDriver();
-        System.out.println("Microsoft Edge opened successfully.");
+        System.out.println("Browser opened successfully.");
     }
 
     @After("@M4 and @ui")
     public void tearDown() {
         M4DriverManager.quitDriver();
-        System.out.println("Microsoft Edge closed successfully.");
+        System.out.println("Browser closed successfully.");
     }
 }

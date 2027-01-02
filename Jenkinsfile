@@ -1,5 +1,5 @@
 // CI/CD pipeline for Group 20: deploys the QA Training App and runs every member's tests.
-// Needs on the Jenkins machine: Java 21, Chrome, Edge (Member 4), a running MySQL,
+// Needs on the Jenkins machine: Java 21, Chrome, a running MySQL,
 // qa-training-app.jar + application.yml in APP_SOURCE, and a MySQL user with all
 // privileges on the APP_DATABASE database, which is emptied before each member's tests.
 
