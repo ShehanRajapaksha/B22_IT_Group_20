@@ -21,6 +21,8 @@
         <java.version>21</java.version>
         <cucumber.version>7.34.6</cucumber.version>
         <rest-assured.version>6.0.0</rest-assured.version>
+        <allure.version>3.2.0</allure.version>
+        <allure-report.version>2.46.2</allure-report.version>
     </properties>
 
     <dependencyManagement>
@@ -29,6 +31,13 @@
                 <groupId>io.cucumber</groupId>
                 <artifactId>cucumber-bom</artifactId>
                 <version>${cucumber.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-bom</artifactId>
+                <version>${allure.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -81,6 +90,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Allure report -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-cucumber7-jvm</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Runner annotations such as @Suite -->
         <dependency>
             <groupId>org.junit.platform</groupId>
@@ -88,4 +104,21 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <!-- "mvnw allure:report" turns target/allure-results into one HTML file -->
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+                <version>3.2.1</version>
+                <configuration>
+                    <reportVersion>${allure-report.version}</reportVersion>
+                    <resultsDirectory>allure-results</resultsDirectory>
+                    <reportDirectory>${project.build.directory}/allure-report</reportDirectory>
+                    <singleFile>true</singleFile>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

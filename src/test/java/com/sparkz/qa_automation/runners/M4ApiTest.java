@@ -22,7 +22,7 @@ import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PROPERTY_NAME;
 @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@M4 and @api")
 @ConfigurationParameter(
         key = PLUGIN_PROPERTY_NAME,
-        value = "pretty, html:target/cucumber-reports/m4-api-cucumber.html"
+        value = "pretty, html:target/cucumber-reports/m4-api-cucumber.html, io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm"
 )
 public class M4ApiTest {
 }

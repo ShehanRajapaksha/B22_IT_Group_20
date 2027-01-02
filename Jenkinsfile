@@ -10,7 +10,7 @@ def deployAndTest(String member, String seedFile = '') {
     bat "powershell -NoProfile -ExecutionPolicy Bypass -File ci\\deploy-app.ps1 -SourceDir \"%APP_SOURCE%\" -DeployDir \"%APP_DEPLOY%\" -Port %APP_PORT% -Database %APP_DATABASE%${seed}"
     for (type in ['Api', 'Ui']) {
         def suite = "${member}${type}Test"
-        bat "call .\\mvnw.cmd -B test \"-Dtest=${suite}\" \"-Dbase.url=http://localhost:%APP_PORT%\" \"-Dheadless=true\" \"-Dmaven.test.failure.ignore=true\" \"-Dcucumber.plugin=html:target/cucumber-reports/${suite}.html\""
+        bat "call .\\mvnw.cmd -B test \"-Dtest=${suite}\" \"-Dbase.url=http://localhost:%APP_PORT%\" \"-Dheadless=true\" \"-Dmaven.test.failure.ignore=true\" \"-Dcucumber.plugin=html:target/cucumber-reports/${suite}.html,io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm\""
         // Failed tests mark the build UNSTABLE (yellow); a broken pipeline is FAILED (red).
         junit "target/surefire-reports/TEST-*${suite}.xml"
     }
@@ -65,7 +65,17 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'target/cucumber-reports/*.html', allowEmptyArchive: true
+            // One HTML file with every member's results, to download from the build page.
+            bat returnStatus: true, script: 'call .\\mvnw.cmd -B allure:report && copy /Y target\\allure-report\\index.html target\\Allure-Report.html'
+            archiveArtifacts artifacts: 'target/Allure-Report.html, target/cucumber-reports/*.html', allowEmptyArchive: true
+            script {
+                // "Allure Report" link on the build page. Needs the Jenkins Allure plugin.
+                try {
+                    allure results: [[path: 'target/allure-results']]
+                } catch (NoSuchMethodError e) {
+                    echo 'The Jenkins Allure plugin is not installed: download Allure-Report.html from the build page.'
+                }
+            }
         }
     }
 }

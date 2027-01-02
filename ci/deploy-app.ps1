@@ -104,6 +104,14 @@ try {
                 Write-Host "Health check passed: $healthUrl"
                 if ($SeedFile) {
                     $env:MYSQL_PWD = $dbPassword
+                    # The app reports UP slightly before it has created its default accounts,
+                    # and the test data needs the "user" account.
+                    $accounts = '0'
+                    while ($accounts -ne '1' -and (Get-Date) -lt $deadline) {
+                        $accounts = & $MysqlExe "--host=$dbHost" "--port=$dbPort" "--user=$dbUser" -N -B -e "SELECT COUNT(*) FROM users WHERE username = 'user'" $Database
+                        if ($accounts -ne '1') { Start-Sleep -Milliseconds 500 }
+                    }
+                    if ($accounts -ne '1') { Write-Host 'DEPLOYMENT FAILED: the default "user" account was not created'; exit 1 }
                     Get-Content $SeedFile | & $MysqlExe "--host=$dbHost" "--port=$dbPort" "--user=$dbUser" $Database
                     $seedExit = $LASTEXITCODE
                     Remove-Item Env:MYSQL_PWD
